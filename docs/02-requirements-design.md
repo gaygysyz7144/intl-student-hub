@@ -108,7 +108,7 @@ The interceptor checks the JWT and puts userId and role on the request. Controll
 | PUT | /api/posts/{id} | Update own post (owner or admin) | Yes | Implemented |
 | DELETE | /api/posts/{id} | Delete own post (owner or admin) | Yes | Implemented |
 | POST | /api/favorites/{postId} | Bookmark | Yes | Implemented |
-|| GET | /api/messages | My inbox: messages sent to me (page, size) | Yes | Implemented |
+| GET | /api/messages | My inbox: messages sent to me (page, size) | Yes | Implemented |
 | POST | /api/messages | Send a message (body: receiverId, content up to 1000 characters) | Yes | Implemented |
 | GET | /api/recommendations | Active posts of other users that share at least one tag with my interest tags (page, size) | Yes | Implemented |
 | DELETE | /api/favorites/{postId} | Remove a bookmark | Yes | Implemented |
@@ -118,6 +118,7 @@ The interceptor checks the JWT and puts userId and role on the request. Controll
 | PUT | /api/users/me/tags | Replace my interest tags (body: tagIds, at most 10) | Yes | Implemented |
 | GET | /api/posts/{id}/tags | Tags of a post | No | Implemented |
 | PUT | /api/posts/{id}/tags | Replace the tags of my post (owner or admin; body: tagIds, at most 10) | Yes | Implemented |
+| GET | /api/help-requests/{postId}/matches | Senior students that fit my HELP post (owner or admin; at most 5) | Yes | Implemented |
 
 Errors are returned as `{"error": "..."}`. Validation errors also include a `fields` object, for example `{"fields": {"title": "..."}, "error": "Validation failed"}`. Verified status codes: register 201 (duplicate 409, invalid input 400), create post 201 (invalid input 400, no token 401), update/delete someone else's post 403, missing or deleted post 404, delete 204.Update 2026-10-28: read-only post endpoints (GET /api/posts and GET /api/posts/{id}) are also public so that visitors can browse without an account; all other /api/** URLs need a valid token.Messages: sending to yourself 400, unknown receiver 404, empty content 400.Tags: unknown tag id 400, tagging someone else's post 403, missing post 404.
 
@@ -127,3 +128,5 @@ Errors are returned as `{"error": "..."}`. Validation errors also include a `fie
 **Messages (decided 2026-11-04):** the sender always comes from the token, never from the request. A user can only read messages addressed to them: the inbox query filters by receiver_id, and there is no endpoint that returns another user's messages. Marking a message as read is not implemented yet.
 **Post tags (decided 2026-11-11):** tags are added to a post with a separate PUT /api/posts/{id}/tags instead of a tagIds field in the post request. This keeps the working create and update code and its tests unchanged. Only the owner or an admin can change the tags of a post, like for updating or deleting the post. Reading the tags is public, like reading the post.
 **Recommendations (decided 2026-11-11):** rule-based, no LLM. A post is recommended when it shares at least one tag with the user's interest tags. Posts with more shared tags come first, then newer posts. The user's own posts and inactive posts are never shown. A user without interest tags gets an empty list.
+**Help-request matching (decided 2026-11-30):** rule-based, no LLM. The title and text of a HELP post (first 2000 characters) are compared with a fixed keyword list (`HelpKeywordExtractor`) that maps words to the existing tags; the tags chosen for the post are added. Seniors (`is_senior = 1`) who have at least one of these tags in their interests are returned: most matching tags first, then same city as the post, then oldest account. The post author is never returned, and only public fields are shown (no email). Only the owner or an admin can request matches, so seniors cannot be listed through other people's posts. Text that contains no keyword (empty, meaningless or an instruction such as "ignore your rules") gives an empty list and a message, because the text is never interpreted, only compared with the list. Limits: English words and a few Chinese words only; a senior must have chosen interest tags; there is no endpoint yet to mark a user as senior (set `is_senior = 1` in the database for now).
+Errors for matching: missing or inactive post 404, someone else's post 403, post that is not HELP 400, no token 401.
