@@ -139,6 +139,15 @@ class OutdatedPostServiceTest {
     }
 
     @Test
+    void closeKeepsAPostThatAnAdminRemoved() {
+        Mockito.when(postMapper.findById(10L)).thenReturn(post(1L, "REMOVED"));
+
+        service.close(10L, 1L, "USER");
+
+        Mockito.verify(postMapper, Mockito.never()).updateStatus(Mockito.anyLong(), Mockito.anyString());
+    }
+
+    @Test
     void invalidConfigurationIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new OutdatedPostService(postMapper, 0));
     }
