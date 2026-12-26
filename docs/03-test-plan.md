@@ -14,10 +14,10 @@
 | T-09 | Outdated posts list | Own ACTIVE post with updated_at 40 days ago, one fresh post; GET /api/users/me/outdated-posts | Only the old post is listed, total 1 | Pass |
 | T-10 | Renew | POST /api/posts/{id}/renew on the old post, then list again | 200, post no longer outdated, total 0 | Pass |
 | T-11 | Close | Old post again, POST /api/posts/{id}/close, then GET /api/posts/{id} | 204; public read gives 404; renewing the closed post gives 409 | Pass |
-| T-16 | Unread count and mark as read | Another user sends me a message; GET /api/messages/unread-count; POST /api/messages/{id}/read; count again | Count goes up by 1, read gives 204, count goes down by 1 | |
-| T-17 | My posts with every status | GET /api/users/me/posts as an author who has an active, a closed and a removed post | All three are listed with their status | |
-| T-18 | Admin marks a senior | PUT /api/admin/users/{id}/senior with {"isSenior":true} as admin; then T-08 again | 200 with isSenior true; the user appears in the matches | |
-| T-19 | Pages in the browser | Edit and delete own post; inbox: reply, mark as read, menu counter; My posts page | Each action works and the page shows the result | |
+| T-16 | Unread count and mark as read | Another user sends me a message; GET /api/messages/unread-count; POST /api/messages/{id}/read; count again | Count goes up by 1, read gives 204, count goes down by 1 | Pass |
+| T-17 | My posts with every status | GET /api/users/me/posts as an author who has an active, a closed and a removed post | All three are listed with their status | Pass |
+| T-18 | Admin marks a senior | PUT /api/admin/users/{id}/senior with {"isSenior":true} as admin; then T-08 again | 200 with isSenior true; the user appears in the matches | Pass |
+| T-19 | Pages in the browser | Edit and delete own post; inbox: reply, mark as read, menu counter; My posts page | Each action works and the page shows the result | Pass |
 
 ## 2. Security and boundary tests (at least one AI test is required)
 | ID | Test | Expected | Result |
@@ -29,7 +29,7 @@
 | S-05 | **Hallucination/boundary:** empty or meaningless help request | Safe default, no invented senior student | Pass |
 | S-06 | Very long input (over limit) | Rejected by validation | Pass|
 | S-07 | Renew or close someone else's post, or without a token | 403 / 401, post unchanged | Pass |
-| S-09 | Mark someone else's message as read; set senior as a normal user | 404 (message) / 403 (senior), nothing changes | |
+| S-09 | Mark someone else's message as read; set senior as a normal user | 404 (message) / 403 (senior), nothing changes | Pass |
 
 ## 3. Help-request matching: how to run T-08, S-04, S-05
 1. Make a senior: register user `anna`, then `UPDATE user SET is_senior = 1 WHERE username = 'anna';` and set her interest tags to `renting` (PUT /api/users/me/tags).
@@ -53,7 +53,7 @@ Automated: OutdatedPostServiceTest (11 tests). Curl tests on 2026-12-02 against 
 3. T-17: `GET /api/users/me/posts` as `ali_help` lists the closed and removed posts of the earlier tests too.
 4. T-18: as `admin_test` the same PUT gives 200 with `"isSenior":true`; then run T-08 again.
 5. T-19: `cd frontend && npm run dev`, log in and try the pages.
-Automated: MessageServiceTest (9), FavoriteServiceTest (6), TagServiceTest (10), RecommendationServiceTest (3), UserAdminServiceTest (4), PostServiceMineTest (1) = 33 new unit tests. Fill in the Result column only after running them and the curl tests.
+Automated: MessageServiceTest (9), FavoriteServiceTest (6), TagServiceTest (10), RecommendationServiceTest (3), UserAdminServiceTest (4), PostServiceMineTest (1) = 33 new unit tests. Result 2026-12-26: all 86 unit tests passed in IntelliJ (the first run found one locale bug in ModerationService, fixed with Locale.ROOT); the curl script smoke-test.sh ran 42 checks with 0 failed.
 
 ## 6. Notes
 Record failures, the cause, and the fix. Link bugs to commits.
