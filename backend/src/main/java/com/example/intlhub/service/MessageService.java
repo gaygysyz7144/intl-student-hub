@@ -51,4 +51,21 @@ public class MessageService {
         long total = messageMapper.countInbox(userId);
         return new PageResponse<>(items, safePage, safeSize, total);
     }
+
+    // AI-assisted: how many messages the user has not read yet
+    public long unreadCount(Long userId) {
+        return messageMapper.countUnread(userId);
+    }
+
+    // AI-assisted: only the receiver can mark a message as read. Someone else's message gives 404, so ids of
+    // private messages are not confirmed. Marking a message twice is fine.
+    public void markRead(Long messageId, Long userId) {
+        Message message = messageMapper.findById(messageId);
+        if (message == null || !message.getReceiverId().equals(userId)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Message not found");
+        }
+        if (!Boolean.TRUE.equals(message.getIsRead())) {
+            messageMapper.markRead(messageId);
+        }
+    }
 }

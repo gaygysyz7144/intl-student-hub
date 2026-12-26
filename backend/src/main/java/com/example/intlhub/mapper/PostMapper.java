@@ -70,4 +70,13 @@ public interface PostMapper {
 
     @Update("UPDATE post SET status = #{status} WHERE id = #{id}")
     int updateStatus(@Param("id") Long id, @Param("status") String status);
+
+    // AI-assisted: every post of one user, whatever its status, so authors can see ACTIVE, CLOSED and REMOVED posts.
+    @Select(VIEW + "WHERE p.user_id = #{userId} ORDER BY p.created_at DESC, p.id DESC LIMIT #{size} OFFSET #{offset}")
+    List<Post> findByUser(@Param("userId") Long userId,
+                          @Param("size") int size,
+                          @Param("offset") int offset);
+
+    @Select("SELECT COUNT(*) FROM post p WHERE p.user_id = #{userId}")
+    long countByUser(@Param("userId") Long userId);
 }

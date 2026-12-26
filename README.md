@@ -26,7 +26,7 @@ docs/       standards, requirements, tests, AI usage log, meetings, weekly repor
 ```
 
 ## How to run (fill in as the project grows)
-1. Create the database: `mysql -u root -p < database/schema.sql`
+1. Create the database: `mysql -u root -p < database/schema.sql` (an existing database only needs the files in `database/migrations/`, run once)
 2. Copy `backend/src/main/resources/application-local.yaml.example` to `application-local.yaml` and set your own password (this file is git-ignored).
 3. Backend: open `backend` in IntelliJ IDEA and run `IntlhubApplication` (there is no Maven wrapper in this project)
 4. Frontend: `cd frontend && npm install && npm run dev`

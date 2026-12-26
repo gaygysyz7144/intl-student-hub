@@ -1,9 +1,10 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { api, auth, errText } from '../api'
 
 const id = useRoute().params.id
+const router = useRouter()
 const post = ref(null)
 const tags = ref([])
 const allTags = ref([])
@@ -14,6 +15,11 @@ const info = ref('')
 const match = ref(null)
 const target = ref(null)
 const reply = ref('')
+const reporting = ref(false)
+const editing = ref(false)
+const form = ref({ category: 'HOUSING', title: '', content: '', price: '', city: '' })
+const categories = ['HOUSING', 'SECONDHAND', 'EVENT', 'HELP', 'LANGUAGE']
+const reportReason = ref('')
 const isOwner = computed(() => post.value && post.value.authorId === auth.user?.id)
 
 onMounted(async () => {
@@ -84,6 +90,57 @@ async function sendToSenior() {
     info.value = `Message sent to ${target.value.username}.`
     reply.value = ''
     target.value = null
+  } catch (e) {
+    err.value = errText(e)
+  }
+}
+
+// AI-assisted: the author edits or deletes the own post (the API checks the owner again)
+function startEdit() {
+  const p = post.value
+  form.value = { category: p.category, title: p.title, content: p.content, price: p.price ?? '', city: p.city || '' }
+  editing.value = true
+}
+
+async function saveEdit() {
+  err.value = ''
+  info.value = ''
+  try {
+    const body = {
+      category: form.value.category,
+      title: form.value.title.trim(),
+      content: form.value.content.trim(),
+      price: form.value.price === '' ? null : Number(form.value.price),
+      city: form.value.city.trim() || null,
+    }
+    post.value = (await api.put(`/posts/${id}`, body)).data
+    editing.value = false
+    info.value = 'Post saved.'
+  } catch (e) {
+    err.value = errText(e)
+  }
+}
+
+async function deletePost() {
+  if (!confirm('Delete this post for good?')) return
+  err.value = ''
+  try {
+    await api.delete(`/posts/${id}`)
+    router.push('/my-posts')
+  } catch (e) {
+    err.value = errText(e)
+  }
+}
+
+// AI-assisted: report a post of someone else to the admins
+async function sendReport() {
+  err.value = ''
+  info.value = ''
+  try {
+    await api.post(`/posts/${id}/report`, { reason: reportReason.value })
+    info.value = 'Thank you. An admin will look at this post.'
+    reportReason.value = ''
+    reporting.value = false
   } catch (e) {
     err.value = errText(e)
   }
@@ -161,6 +218,37 @@ async function send() {
           <textarea v-model="reply" rows="3" maxlength="1000" placeholder="Describe what you need"></textarea>
           <button :disabled="!reply.trim()" @click="sendToSenior">Send message</button>
         </div>
+      </template>
+    </div>
+
+    <!-- AI-assisted -->
+    <div v-if="isOwner" class="box">
+      <div v-if="!editing" class="row">
+        <button class="ghost" @click="startEdit">Edit post</button>
+        <button class="ghost" @click="deletePost">Delete post</button>
+      </div>
+      <div v-else class="narrow wide">
+        <label>Category
+          <select v-model="form.category"><option v-for="c in categories" :key="c" :value="c">{{ c }}</option></select>
+        </label>
+        <label>Title<input v-model="form.title" maxlength="100" /></label>
+        <label>Text<textarea v-model="form.content" rows="5" maxlength="5000"></textarea></label>
+        <label>Price<input v-model="form.price" type="number" min="0" step="0.01" /></label>
+        <label>City<input v-model="form.city" maxlength="50" /></label>
+        <div class="row">
+          <button :disabled="form.title.trim().length < 3 || !form.content.trim()" @click="saveEdit">Save</button>
+          <button class="ghost" @click="editing = false">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI-assisted -->
+    <div v-if="auth.token && !isOwner" class="row">
+      <button v-if="!reporting" class="ghost" @click="reporting = true">Report this post</button>
+      <template v-else>
+        <input v-model="reportReason" maxlength="255" placeholder="What is wrong with this post?" />
+        <button :disabled="reportReason.trim().length < 3" @click="sendReport">Send report</button>
+        <button class="ghost" @click="reporting = false">Cancel</button>
       </template>
     </div>
   </article>

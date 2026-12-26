@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -33,4 +34,11 @@ public interface MessageMapper {
 
     @Select("SELECT COUNT(*) FROM message WHERE receiver_id = #{userId}")
     long countInbox(@Param("userId") Long userId);
+
+    // AI-assisted: unread messages and marking one as read
+    @Select("SELECT COUNT(*) FROM message WHERE receiver_id = #{userId} AND is_read = 0")
+    long countUnread(@Param("userId") Long userId);
+
+    @Update("UPDATE message SET is_read = 1 WHERE id = #{id}")
+    int markRead(@Param("id") Long id);
 }

@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 // AI-assisted: SQL for the user table. #{} placeholders are bound as parameters (no SQL injection).
 @Mapper
@@ -24,4 +25,8 @@ public interface UserMapper {
 
     @Select("SELECT * FROM user WHERE email = #{email}")
     User findByEmail(@Param("email") String email);
+
+    // AI-assisted: used by admins to mark a user as senior student (needed for help-request matching)
+    @Update("UPDATE user SET is_senior = #{isSenior} WHERE id = #{id}")
+    int updateSenior(@Param("id") Long id, @Param("isSenior") boolean isSenior);
 }

@@ -115,4 +115,14 @@ public class PostService {
         }
         return cleaned.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
+
+    // AI-assisted: the caller's own posts with every status (ACTIVE, CLOSED, REMOVED), newest first
+    public PageResponse<PostResponse> mine(Long userId, int page, int size) {
+        int safeSize = Math.max(1, Math.min(size, 50));
+        int safePage = Math.max(1, page);
+        int offset = (safePage - 1) * safeSize;
+        List<PostResponse> items = postMapper.findByUser(userId, safeSize, offset)
+                .stream().map(PostResponse::from).toList();
+        return new PageResponse<>(items, safePage, safeSize, postMapper.countByUser(userId));
+    }
 }

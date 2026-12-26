@@ -58,7 +58,8 @@ public class OutdatedPostService {
     /** "I do not need this any more": closed posts leave the public list and the recommendations. Idempotent. */
     public void close(Long id, Long userId, String role) {
         Post post = loadOwnedPost(id, userId, role);
-        if (STATUS_CLOSED.equals(post.getStatus())) {
+        // Only an active post can be closed. A closed post stays closed, and a post that an admin removed stays removed.
+        if (!STATUS_ACTIVE.equals(post.getStatus())) {
             return;
         }
         postMapper.updateStatus(id, STATUS_CLOSED);
