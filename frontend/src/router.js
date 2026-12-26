@@ -6,6 +6,9 @@ import PostDetail from './views/PostDetail.vue'
 import Inbox from './views/Inbox.vue'
 import Tags from './views/Tags.vue'
 import NewPost from './views/NewPost.vue'
+import Outdated from './views/Outdated.vue'
+import Admin from './views/Admin.vue'
+import MyPosts from './views/MyPosts.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -19,6 +22,9 @@ const router = createRouter({
     { path: '/favorites', component: ListPage, props: { url: '/favorites', title: 'My favorites', empty: 'You have no favorites yet.' } },
     { path: '/inbox', component: Inbox },
     { path: '/tags', component: Tags },
+    { path: '/outdated', component: Outdated },
+    { path: '/admin', component: Admin },
+    { path: '/my-posts', component: MyPosts },
   ],
 })
 

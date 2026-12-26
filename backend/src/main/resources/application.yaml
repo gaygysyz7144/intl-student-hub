@@ -10,3 +10,6 @@ mybatis:
 app:
   jwt:
     expiration-ms: 86400000
+  posts:
+    # an ACTIVE post that was not edited or renewed for this many days counts as outdated
+    outdated-days: 30

@@ -68,4 +68,16 @@ CREATE TABLE message (
   FOREIGN KEY (receiver_id) REFERENCES user(id) ON DELETE CASCADE
 );
 
+CREATE TABLE post_report (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  post_id BIGINT NOT NULL,
+  reporter_id BIGINT NOT NULL,
+  reason VARCHAR(255) NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'OPEN',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_report_once (post_id, reporter_id),
+  FOREIGN KEY (post_id) REFERENCES post(id) ON DELETE CASCADE,
+  FOREIGN KEY (reporter_id) REFERENCES user(id) ON DELETE CASCADE
+);
+
 INSERT INTO tag(name) VALUES ('renting'), ('learn_chinese'), ('same_city'), ('second_hand'), ('travel');
