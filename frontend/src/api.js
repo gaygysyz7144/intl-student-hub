@@ -2,7 +2,7 @@ import axios from 'axios'
 import { reactive } from 'vue'
 
 // Token is kept in memory only (lost on page refresh, by design).
-export const auth = reactive({ token: null, user: null })
+export const auth = reactive({ token: null, user: null, outdated: 0 })
 
 export const api = axios.create({ baseURL: '/api' })
 
